@@ -1849,7 +1849,7 @@ renderHUD();
 </style>
 <style>.brand .ver{font:700 .7rem var(--f-pix);opacity:.6;margin-left:8px;align-self:flex-end;padding-bottom:4px;text-transform:none;letter-spacing:0;color:inherit;display:inline!important}</style>
 <script>
-document.querySelector('.brand h1').insertAdjacentHTML('afterend','<span class="ver" title="Versionsnummer">v347</span>');
+document.querySelector('.brand h1').insertAdjacentHTML('afterend','<span class="ver" title="Versionsnummer">v348</span>');
 document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="cUp"><rect x="-60" y="-100" width="140" height="46.3"/></clipPath><clipPath id="cLo"><rect x="-60" y="-54.3" width="140" height="62.3"/></clipPath></defs></svg>');
 </script>
 <style>
@@ -8127,4 +8127,75 @@ const mb=$('#bMis');if(mb)mb.onclick=missionBook;
  document.addEventListener('visibilitychange',()=>{if(document.hidden){A.pause()}else if(want){play()}});
 })();
 </script>
-</body></html>
+<script>
+/* v348: Spielstände robuster – installierbare Web-App, dauerhafter Speicher, Speicherordner am Computer, Sicherungsdatei auf Android */
+(()=>{
+ const SKEY='nahtstelle-spielstand-v1';
+ const top_=(()=>{try{return window.top===window}catch(e){return false}})();   /* im Claude-Artefakt läuft das Spiel in einem Rahmen */
+ const isAndroid=/Android/i.test(navigator.userAgent);
+ const isMobile=isAndroid||/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+ const rd=()=>{try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');return s&&s.data&&s.data.pl?s:null}catch(e){return null}};
+ const toast=t=>{try{let d=document.getElementById('svToast');if(!d){d=document.createElement('div');d.id='svToast';d.setAttribute('role','status');
+   d.style.cssText='position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:300;background:rgba(20,28,38,.92);color:#fff;font:500 14px system-ui,sans-serif;padding:9px 14px;border-radius:10px;max-width:90vw;text-align:center;transition:opacity .4s;pointer-events:none';document.body.appendChild(d)}
+  d.textContent=t;d.style.opacity='1';clearTimeout(d._t);d._t=setTimeout(()=>{d.style.opacity='0'},3800)}catch(e){}};
+ const fname=sv=>{const p=sv.data.pl;return ('Nahtstelle '+String(p.name).replace(/[^\p{L}\p{N} _-]/gu,'').trim()+(sv.data.slot?' Platz '+sv.data.slot:'')).replace(/\s+/g,' ')+'.json'};
+ const payload=sv=>JSON.stringify({app:'Nahtstelle',v:1,ts:sv.ts||Date.now(),data:sv.data});
+
+ /* 1) Installierbare Web-App (nur außerhalb des Claude-Rahmens, z. B. auf GitHub) */
+ if(top_){try{
+  const H=document.head,add=(tag,at)=>{const e=document.createElement(tag);for(const k in at)e.setAttribute(k,at[k]);H.appendChild(e)};
+  if(!document.querySelector('link[rel=manifest]'))add('link',{rel:'manifest',href:'manifest.webmanifest'});
+  add('link',{rel:'apple-touch-icon',href:'icons/icon-180.png'});
+  add('meta',{name:'apple-mobile-web-app-capable',content:'yes'});add('meta',{name:'mobile-web-app-capable',content:'yes'});
+  add('meta',{name:'apple-mobile-web-app-title',content:'Nahtstelle'});add('meta',{name:'apple-mobile-web-app-status-bar-style',content:'black-translucent'});
+  add('meta',{name:'theme-color',content:'#1b2430'});
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ }catch(e){}}
+
+ /* 2) Dauerhaften Speicher anfragen (Browser löscht die Spielstände dann nicht von selbst) */
+ let askedP=false;const persist=()=>{if(askedP)return;askedP=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}};
+ addEventListener('pointerdown',persist,{once:true,capture:true});
+
+ /* 3) Speicherordner am Computer (Chrome, Edge) */
+ const canDir=top_&&!isMobile&&typeof window.showDirectoryPicker==='function';
+ const idb=(mode,fn)=>new Promise((ok,no)=>{try{const r=indexedDB.open('nahtstelle-fs',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+  r.onsuccess=()=>{try{const tx=r.result.transaction('kv',mode),st=tx.objectStore('kv'),q=fn(st);tx.oncomplete=()=>ok(q&&q.result);tx.onerror=()=>no(tx.error)}catch(e){no(e)}};r.onerror=()=>no(r.error)}catch(e){no(e)}});
+ let DIR=null,dirOK=false,lastTs=0;
+ const loadDir=async()=>{if(!canDir)return null;if(DIR)return DIR;try{DIR=await idb('readonly',st=>st.get('dir'))||null}catch(e){DIR=null}return DIR};
+ const perm=async(ask)=>{const h=await loadDir();if(!h)return false;try{const o={mode:'readwrite'};let p=await h.queryPermission(o);if(p!=='granted'&&ask)p=await h.requestPermission(o);dirOK=p==='granted';return dirOK}catch(e){return false}};
+ const writeDir=async(force)=>{if(!canDir||!dirOK)return;const sv=rd();if(!sv||(!force&&sv.ts===lastTs))return;
+  try{const fh=await DIR.getFileHandle(fname(sv),{create:true}),w=await fh.createWritable();await w.write(payload(sv));await w.close();lastTs=sv.ts}catch(e){dirOK=false}};
+ if(canDir){setInterval(()=>writeDir(false),30000);document.addEventListener('visibilitychange',()=>{if(document.hidden)writeDir(false)});addEventListener('pagehide',()=>writeDir(false));
+  loadDir().then(()=>perm(false))}
+ const pickDir=async()=>{try{const h=await window.showDirectoryPicker({id:'nahtstelle',mode:'readwrite'});DIR=h;await idb('readwrite',st=>st.put(h,'dir'));dirOK=await perm(true);
+   if(dirOK){await writeDir(true);toast('Speicherordner „'+h.name+'“ gewählt. Das Spiel speichert dort ab jetzt automatisch.')}}catch(e){if(e&&e.name!=='AbortError')toast('Der Ordner konnte nicht gewählt werden.')}};
+ const listDir=async()=>{const out=[];try{for await(const [n,fh] of DIR.entries()){if(fh.kind!=='file'||!/\.json$/i.test(n))continue;try{const o=JSON.parse(await (await fh.getFile()).text());const d=o&&(o.data||o);if(d&&d.pl&&d.pl.name&&typeof d.m==='object')out.push({n,ts:o.ts||0,d})}catch(e){}}}catch(e){}return out.sort((a,b)=>b.ts-a.ts)};
+ const loadFrom=x=>{const d=x.d;delete d.slot;try{localStorage.setItem(SKEY,JSON.stringify({v:1,ts:x.ts||Date.now(),data:d}))}catch(e){toast('Der Spielstand konnte nicht übernommen werden.');return}
+  try{snd('click')}catch(e){}try{nahtRestore();if(window.__PRE&&__PRE.player)__PRE.player()}catch(e){location.reload()}};
+ const esc=t=>String(t).replace(/[<>&"]/g,'');
+ const dirMenu=async()=>{let h=await loadDir();if(!h){await pickDir();h=DIR;if(!h)return}
+  if(!(await perm(true))){toast('Ohne Zugriff auf den Ordner kann das Spiel dort nicht speichern.');return}
+  const l=await listDir(),back=()=>{try{window.__startMenu?__startMenu():location.reload()}catch(e){location.reload()}};
+  show(`<h2>Speicherordner</h2><p>Ordner: <b>${esc(h.name)}</b>. Das Spiel speichert hier automatisch, solange es geöffnet ist.</p>
+  <div class="smenu">${l.length?l.map((x,i)=>`<button class="btn" data-fi="${i}" type="button"><b>${esc(x.d.pl.name)}</b><small>${new Date(x.ts).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}</small></button>`).join(''):'<p>In diesem Ordner liegt noch kein Spielstand.</p>'}
+  <button class="btn" id="svPick" type="button">Anderen Ordner wählen</button><button class="btn" id="svBack" type="button">‹ Zurück</button></div>`);
+  document.querySelectorAll('#sheet [data-fi]').forEach(b=>b.onclick=()=>loadFrom(l[+b.dataset.fi]));
+  document.getElementById('svPick').onclick=async()=>{await pickDir();dirMenu()};document.getElementById('svBack').onclick=back};
+ /* Knopf im Startmenü */
+ if(canDir){const ob=new MutationObserver(()=>{const f=document.getElementById('smFile');if(!f||document.getElementById('smDir'))return;
+   const b=document.createElement('button');b.className='btn';b.id='smDir';b.type='button';b.innerHTML='Speicherordner auf dem Computer<small>Spielstände automatisch in einem Ordner sichern und von dort laden</small>';
+   b.onclick=()=>{try{snd('click')}catch(e){}dirMenu()};f.insertAdjacentElement('afterend',b)});
+  const sh=document.getElementById('sheet');if(sh)ob.observe(sh,{childList:true,subtree:true})}
+ window.nahtDir={pick:pickDir,menu:dirMenu,write:()=>writeDir(true)};
+
+ /* 4) Android: Sicherungsdatei im Download-Ordner, wenn ein Auftrag erledigt ist (höchstens alle 15 Minuten) */
+ if(isAndroid&&top_){let done=-1,last=0;try{last=+localStorage.getItem('nahtstelle-backup-ts')||0}catch(e){}
+  setInterval(()=>{try{if(typeof S==='undefined'||!S.pl||S.creating)return;const n=Object.values(S.m||{}).filter(v=>v===2).length;
+   if(done<0){done=n;return}if(n<=done)return;done=n;if(Date.now()-last<15*60000)return;
+   try{nahtSave&&nahtSave()}catch(e){}const sv=rd();if(!sv)return;
+   const u=URL.createObjectURL(new Blob([payload(sv)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=fname(sv);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+   last=Date.now();try{localStorage.setItem('nahtstelle-backup-ts',String(last))}catch(e){}toast('Sicherung im Download-Ordner abgelegt.')}catch(e){}},5000)}
+})();
+</script>
+</body>
+</html>
