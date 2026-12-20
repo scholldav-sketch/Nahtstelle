@@ -1238,7 +1238,13 @@ function walkTo(x,y,cb){
  })(t0);
 }
 /* ---------- Untertitel ---------- */
-function sub(txt,col,ms){const t=++subTok;$('#sub').innerHTML=txt?`<span style="color:${col}">${txt}</span>`:'';
+/* v354: Namen von Personen hervorheben (nur im Text, nie in Tags) */
+const NMRX=new RegExp('(?<![\\p{L}])(?:'+['Frau Dr\\. Katrin Lindenfeld','Dr\\. Katrin Lindenfeld','Katrin Lindenfeld','Frau Dr\\. Lindenfeld','Frau Lindenfeld','Dr\\. Lindenfeld','Heinrich Lindenfeld','Friedrich Lindenfeld',
+ 'Hannelore Brandt','Frau Brandt','Torsten Brandl','Herr Brandl','Torsten','Pape Diallo','Pape','Mara Voss','Mara','Jonas Keller','Jonas','Mehmet Aydin','Mehmet','Lena Richter','Frau Richter','Lena','Nadine Hoffmann','Nadine',
+ 'Herr Kowalski','Kowalski','Eva Klein','Tim Sommer','Sevgi Arslan','Peter Lang','Ines Wolf','Oliver Neiss','Dr\\. Paul Vogt'].join('|')+')s?(?![\\p{L}])','gu');
+function NM(h){try{if(!h||typeof h!=='string')return h;let inS=0;return h.split(/(<[^>]+>)/).map(p=>{if(p[0]==='<'){if(/^<(style|script)\b/i.test(p))inS=1;else if(/^<\/(style|script)/i.test(p))inS=0;return p}
+ return inS?p:p.replace(NMRX,m=>`<b class="nm">${m}</b>`)}).join('')}catch(e){return h}}
+function sub(txt,col,ms){const t=++subTok;$('#sub').innerHTML=txt?`<span style="color:${col}">${NM(txt)}</span>`:'';
  if(ms)setTimeout(()=>{if(t===subTok)$('#sub').innerHTML=''},ms)}
 const clearSub=()=>sub('');
 const sayP=t=>sub(t,'#fff3b0',Math.max(3500,t.length*65));
@@ -1334,7 +1340,7 @@ function updateHint(){
  const todo=ROOMS.filter(r=>!S.done[r.id]);
  $('#hintLine').innerHTML=todo.length?`<b>Frau Brandt:</b> Schau doch als Nächstes bei <b>${todo[0].name}</b> vorbei. Dort arbeitet ${todo[0].who}. Hoher Balken oben heißt: gutes Ergebnis.`:'<b>Frau Brandt:</b> Alle Räume kennst du jetzt. Im Auftragsbuch stehen deine Aufträge, zum Beispiel an der Organigramm-Tafel im Flur.';
 }
-function show(html){$('#sheet').innerHTML=html;$('#ov').hidden=false;$('#ov').scrollTop=0}
+function show(html){$('#sheet').innerHTML=NM(html);$('#ov').hidden=false;$('#ov').scrollTop=0}
 function close(){$('#ov').hidden=true;renderHUD()}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)close()});
@@ -1849,7 +1855,7 @@ renderHUD();
 </style>
 <style>.brand .ver{font:700 .7rem var(--f-pix);opacity:.6;margin-left:8px;align-self:flex-end;padding-bottom:4px;text-transform:none;letter-spacing:0;color:inherit;display:inline!important}</style>
 <script>
-document.querySelector('.brand h1').insertAdjacentHTML('afterend','<span class="ver" title="Versionsnummer">v353</span>');
+document.querySelector('.brand h1').insertAdjacentHTML('afterend','<span class="ver" title="Versionsnummer">v354</span>');
 document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="cUp"><rect x="-60" y="-100" width="140" height="46.3"/></clipPath><clipPath id="cLo"><rect x="-60" y="-54.3" width="140" height="62.3"/></clipPath></defs></svg>');
 </script>
 <style>
@@ -7358,6 +7364,8 @@ body:not(.werkzeuge) #bAtm,body:not(.werkzeuge) #bWalk,body:not(.werkzeuge) #bWe
 #invstrip .tile{width:var(--ic)!important;height:var(--ic)!important}
 #stage .stbtn[data-v="g"]{width:calc(var(--ic) * .8)!important;height:calc(var(--ic) * .8)!important}
 #stage .sub{font-size:clamp(12px,calc(var(--sw,1000px) * .03),23px)!important}
+.sub b.nm{font-weight:700;-webkit-text-stroke:.065em currentColor}
+#sheet b.nm{font-weight:700}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* v352: iPhone vergrößert Text im Querformat sonst selbst und nimmt das später teilweise zurück */
 @media (orientation:landscape) and (max-height:520px){#stage .sub,.ch{font-size:clamp(14px,calc(var(--sw,1000px) * .036),26px)!important}}   /* Querformat am Handy: Untertitel und Antworten fest und gut lesbar */
 #portHint{display:none}
