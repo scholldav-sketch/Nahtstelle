@@ -1851,7 +1851,7 @@ renderHUD();
 </style>
 <style>.brand .ver{font:700 .7rem var(--f-pix);opacity:.6;margin-left:8px;align-self:flex-end;padding-bottom:4px;text-transform:none;letter-spacing:0;color:inherit;display:inline!important}</style>
 <script>
-document.querySelector('.brand h1').insertAdjacentHTML('afterend','<span class="ver" title="Versionsnummer">v362</span>');
+document.querySelector('.brand h1').insertAdjacentHTML('afterend','<span class="ver" title="Versionsnummer">v363</span>');
 document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="cUp"><rect x="-60" y="-100" width="140" height="46.3"/></clipPath><clipPath id="cLo"><rect x="-60" y="-54.3" width="140" height="62.3"/></clipPath></defs></svg>');
 </script>
 <style>
@@ -8233,6 +8233,28 @@ const mb=$('#bMis');if(mb)mb.onclick=missionBook;
    if(seen.get(m)===k||!m.textContent.trim())return;seen.set(m,k);
    if(performance.now()-last<400)return;try{snd(k[0]==='g'?'good':'bad')}catch(e){}})};
  const sh=document.getElementById('sheet');if(sh)new MutationObserver(check).observe(sh,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+<script>
+/* v363: Knopf "Als App installieren" im Startmenü (Android/Desktop: Installationsdialog, iPhone/iPad: Anleitung) */
+(()=>{
+ let top_=false;try{top_=window.top===window.self}catch(e){}
+ const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+ if(!top_||standalone||location.protocol!=='https:')return;
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ let dp=null;
+ const place=()=>{const f=document.getElementById('smDir')||document.getElementById('smFile');if(!f||document.getElementById('smApp'))return;if(!ios&&!dp)return;
+  const b=document.createElement('button');b.className='btn';b.id='smApp';b.type='button';
+  b.innerHTML='Als App installieren<small>'+(ios?'Nahtstelle als Symbol auf dem Home-Bildschirm':'Nahtstelle wie eine App starten, mit eigenem Symbol')+'</small>';
+  b.onclick=async()=>{try{snd('click')}catch(e){}
+   if(dp){const e=dp;dp=null;try{e.prompt();await e.userChoice}catch(x){}b.remove();return}
+   const back=()=>{try{window.__startMenu?__startMenu():location.reload()}catch(e){location.reload()}};
+   show('<h2>Als App installieren</h2><p>Tippe im Safari-Browser auf das <b>Teilen-Symbol</b> (Quadrat mit Pfeil nach oben) und wähle dann <b>„Zum Home-Bildschirm“</b>. Danach startet Nahtstelle wie eine App, ohne Adressleiste.</p><p>Der Spielstand bleibt dabei erhalten.</p><div class="smenu"><button class="btn" id="apBack" type="button">‹ Zurück</button></div>');
+   document.getElementById('apBack').onclick=back};
+  f.insertAdjacentElement('afterend',b)};
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;place()});
+ window.addEventListener('appinstalled',()=>{dp=null;const b=document.getElementById('smApp');if(b)b.remove()});
+ const sh=document.getElementById('sheet');if(sh)new MutationObserver(place).observe(sh,{childList:true,subtree:true});
 })();
 </script>
 </body>
