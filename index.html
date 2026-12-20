@@ -1849,7 +1849,7 @@ renderHUD();
 </style>
 <style>.brand .ver{font:700 .7rem var(--f-pix);opacity:.6;margin-left:8px;align-self:flex-end;padding-bottom:4px;text-transform:none;letter-spacing:0;color:inherit;display:inline!important}</style>
 <script>
-document.querySelector('.brand h1').insertAdjacentHTML('afterend','<span class="ver" title="Versionsnummer">v352</span>');
+document.querySelector('.brand h1').insertAdjacentHTML('afterend','<span class="ver" title="Versionsnummer">v353</span>');
 document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="cUp"><rect x="-60" y="-100" width="140" height="46.3"/></clipPath><clipPath id="cLo"><rect x="-60" y="-54.3" width="140" height="62.3"/></clipPath></defs></svg>');
 </script>
 <style>
@@ -8200,5 +8200,22 @@ const mb=$('#bMis');if(mb)mb.onclick=missionBook;
    last=Date.now();try{localStorage.setItem('nahtstelle-backup-ts',String(last))}catch(e){}toast('Sicherung im Download-Ordner abgelegt.')}catch(e){}},5000)}
 })();
 </script>
+<script>
+/* v353: Musik im Designspiel bei Pape (Low Voltage), weich ein- und ausblenden; Lautstärke über Web Audio wegen iPhone */
+(()=>{
+ const A=new Audio('audio/menu.mp3?v=1');A.loop=true;A.preload='none';
+ const VOL=.3;let on=false,ctx=null,g=null,offT=null;
+ const graph=()=>{if(ctx)return;try{ctx=new (window.AudioContext||window.webkitAudioContext)();const s=ctx.createMediaElementSource(A);g=ctx.createGain();g.gain.value=0;s.connect(g);g.connect(ctx.destination)}catch(e){ctx=null}};
+ const ramp=(to,ms)=>{if(g&&ctx){const t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(to,t+ms/1000)}else A.volume=to};
+ const inDz=()=>{const ov=document.getElementById('ov'),sh=document.getElementById('sheet');return !!(ov&&!ov.hidden&&sh&&sh.querySelector('.dz'))};
+ const muted=()=>typeof MUTE!=='undefined'&&MUTE;
+ setInterval(()=>{const w=inDz()&&!muted()&&!document.hidden;
+  if(w&&!on){on=true;clearTimeout(offT);graph();if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{});
+   if(A.paused){A.currentTime=0;const p=A.play();if(p&&p.catch)p.catch(()=>{})}ramp(VOL,1500)}
+  else if(!w&&on){on=false;ramp(0,1200);offT=setTimeout(()=>{if(!on)A.pause()},1300)}},300);
+ addEventListener('pointerdown',()=>{if(on&&(A.paused||(ctx&&ctx.state==='suspended'))){try{ctx&&ctx.resume()}catch(e){}A.play().catch(()=>{})}},{capture:true,passive:true});
+})();
+</script>
 </body>
+
 </html>
