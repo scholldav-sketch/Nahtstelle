@@ -1855,7 +1855,7 @@ renderHUD();
 </style>
 <style>.brand .ver{font:700 .7rem var(--f-pix);opacity:.6;margin-left:8px;align-self:flex-end;padding-bottom:4px;text-transform:none;letter-spacing:0;color:inherit;display:inline!important}</style>
 <script>
-document.querySelector('.brand h1').insertAdjacentHTML('afterend','<span class="ver" title="Versionsnummer">v355</span>');
+document.querySelector('.brand h1').insertAdjacentHTML('afterend','<span class="ver" title="Versionsnummer">v356</span>');
 document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="cUp"><rect x="-60" y="-100" width="140" height="46.3"/></clipPath><clipPath id="cLo"><rect x="-60" y="-54.3" width="140" height="62.3"/></clipPath></defs></svg>');
 </script>
 <style>
@@ -4410,6 +4410,7 @@ const apMehmet=()=>face(ROOMS.find(r=>r.id==='av'));
 
 /* ---------- Oberfläche ---------- */
 function apRender(){
+ if(!document.querySelector('#ov:not([hidden]) #sheet .ap'))window.__apvg=false;   /* beim Öffnen immer zugeklappt */
  const sc=[$('#ov'),$('#sheet')].map(e=>e?e.scrollTop:0);
  const a=S.ap,ph=a.ph;if(!a.order)a.order=AP_START.slice();
  const hidx=ph===1?1:2,lv=S.hint['ap'+hidx]||0;
@@ -4429,16 +4430,16 @@ function apRender(){
  if(ph===2&&APCELL){
   const r=AP_ROW[APCELL.id],list=APCELL.c==='m'?r.mo:r.to;
   opts=`<div class="opts"><small>${APCELL.c==='m'?'Welche Maschine passt zu diesem Arbeitsgang?':'Welche Vorgabezeit in Minuten passt zu diesem Arbeitsgang?'}</small>${list.map(o=>`<button class="btn" data-o="${o}">${o}</button>`).join('')}<button class="btn" data-o="">Abbrechen</button></div>`}
- const vg=ph===1?`<details class="ref" open><summary>Verarbeitungsvorgaben (Auszug aus dem Tech Pack)</summary><ul style="margin:6px 0 0;padding-left:1.2em">${AP_VG.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:'';
+ const vg=ph===1?`<details class="ref" ${window.__apvg?'open':''} ontoggle="window.__apvg=this.open"><summary>Verarbeitungsvorgaben (Auszug aus dem Tech Pack)</summary><ul style="margin:6px 0 0;padding-left:1.2em">${AP_VG.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:'';
  const sm=apSum(),ref=ph===2?`<details class="ref" open><summary>${AP_VOR}</summary><table><thead><tr><th>Arbeitsgang</th><th>Maschine</th><th>min</th></tr></thead><tbody>${AP_REF.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td class="zt">${x[2]}</td></tr>`).join('')}</tbody></table></details>
   <details class="ref"><summary>Betriebsmittelliste</summary><table><tbody>${AP_BM.map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td></tr>`).join('')}</tbody></table></details>
   <p class="apn"><b>Summe der Vorgabezeiten in diesem Plan: ${apFmt(sm)} min je Stück</b> (Referenz: ${apFmt(AP_REFSUM)} min). Hochgerechnet auf 12.000 Overshirts: ${Math.round(sm*12000/60).toLocaleString('de-DE')} Fertigungsstunden.</p>`:'';
  const tip=APTIPSHOW?`<div class="tipbox"><b>Frau Brandt:</b> ${AP_TIP[hidx][Math.min(lv,2)]}</div>`:'';
- const prog=ph===1?'<span class="prog"><span>Bringe die Arbeitsgänge in die richtige Reihenfolge</span></span>':`<span class="prog"><span>Schritt 2 von 2</span> · <span>Angaben</span> · <span>Fehler korrigiert: ${apFix()} von 3</span></span>`;
+ const prog=ph===1?'':`<span class="prog"><span>Schritt 2 von 2</span> · <span>Angaben</span> · <span>Fehler korrigiert: ${apFix()} von 3</span></span>`;
  const btn=ph===1?'<button class="btn primary" id="apCheck">Reihenfolge prüfen</button>':'';
  show(`<div class="ap">
   <div class="hd"><b>Arbeitsplan Overshirt</b><small>AP-2417 · Variante 01 · Lindenfeld Mode</small><span class="st">vorläufig · Erstmuster</span></div>
-  <p class="apn">Vorläufiger Arbeitsplan für das Erstmuster. Er wird nach Herstellung und Beurteilung des Erstmusters gegebenenfalls angepasst. Vereinfachter Plan: Kragen, Manschetten und Verschlusskanten werden nach separaten Arbeitsplänen vorbereitet.</p>
+  <p class="apn">Vorläufiger Arbeitsplan für das Erstmuster. Er wird nach Herstellung und Beurteilung des Erstmusters gegebenenfalls angepasst.</p>
   <div class="meh">${apMehmet()}<p class="say">${APMSG||(ph===1?'Bring die Arbeitsgänge in eine Reihenfolge, mit der man wirklich nähen kann. Ziehe die Zeilen oder wähle eine Zeile und dann ihre neue Position.':'Jetzt zu den Angaben. Klicke auf eine Maschine oder eine Zeit, um sie zu ändern.')}</p></div>
   <div class="tw"><table><thead><tr><th>Nr.</th>${ph===1?'<th></th>':''}<th>Arbeitsgang</th>${ph===1?'':'<th>Maschine / Betriebsmittel</th><th>Vorgabezeit (min)</th>'}</tr></thead><tbody>${rows}</tbody></table></div>
   ${opts}${vg}${ref}${tip}
