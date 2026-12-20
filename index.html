@@ -1849,7 +1849,7 @@ renderHUD();
 </style>
 <style>.brand .ver{font:700 .7rem var(--f-pix);opacity:.6;margin-left:8px;align-self:flex-end;padding-bottom:4px;text-transform:none;letter-spacing:0;color:inherit;display:inline!important}</style>
 <script>
-document.querySelector('.brand h1').insertAdjacentHTML('afterend','<span class="ver" title="Versionsnummer">v349</span>');
+document.querySelector('.brand h1').insertAdjacentHTML('afterend','<span class="ver" title="Versionsnummer">v350</span>');
 document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="cUp"><rect x="-60" y="-100" width="140" height="46.3"/></clipPath><clipPath id="cLo"><rect x="-60" y="-54.3" width="140" height="62.3"/></clipPath></defs></svg>');
 </script>
 <style>
@@ -7393,7 +7393,8 @@ const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const fsOK=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
 const isDE=()=>typeof LANG==='undefined'||LANG==='de';
 const stage=$$('#stage'),vrow=$$('.vrow'),gm=$$('#gmOpen');
-const setSw=()=>stage.style.setProperty('--sw',stage.getBoundingClientRect().width+'px');
+let swMax=0,swKey='';const setSw=()=>{const k=innerWidth+'x'+innerHeight,w=stage.getBoundingClientRect().width;if(k!==swKey){swKey=k;swMax=0}   /* v350: Untertitel springen nicht, wenn Antworten das Bild kurz verkleinern */
+ if(w>swMax){swMax=w;stage.style.setProperty('--sw',w+'px')}};
 try{new ResizeObserver(setSw).observe(stage)}catch(e){addEventListener('resize',setSw)}setSw();
 const SVG={
  fs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
