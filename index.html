@@ -1569,7 +1569,7 @@ const PEOPLE=[['Dr. Katrin Lindenfeld','gf'],['Lena Richter','st1'],['Dr. Paul V
 let ON=null;
 function startOrga(){
  if(ON&&!ON.fin){onRender();return}
- ON={order:shuffle(PEOPLE.filter(p=>p.slot!=='st1'&&p.slot!=='st2')),placed:{st1:true,st2:true},sel:null,err:0,msg:'',cls:'',fin:false,q:0};onRender();
+ const PRE=p=>p.slot==='st2'||p.slot.startsWith('m_');ON={order:shuffle(PEOPLE.filter(p=>!PRE(p))),placed:Object.fromEntries(PEOPLE.filter(PRE).map(p=>[p.slot,true])),sel:null,err:0,msg:'',cls:'',fin:false,q:0};onRender();
 }
 function onRender(){
  const g=ON,open=g.order.filter(p=>!g.placed[p.slot]);
@@ -1851,7 +1851,7 @@ renderHUD();
 </style>
 <style>.brand .ver{font:700 .7rem var(--f-pix);opacity:.6;margin-left:8px;align-self:flex-end;padding-bottom:4px;text-transform:none;letter-spacing:0;color:inherit;display:inline!important}</style>
 <script>
-document.querySelector('.brand h1').insertAdjacentHTML('afterend','<span class="ver" title="Versionsnummer">v361</span>');
+document.querySelector('.brand h1').insertAdjacentHTML('afterend','<span class="ver" title="Versionsnummer">v362</span>');
 document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="cUp"><rect x="-60" y="-100" width="140" height="46.3"/></clipPath><clipPath id="cLo"><rect x="-60" y="-54.3" width="140" height="62.3"/></clipPath></defs></svg>');
 </script>
 <style>
