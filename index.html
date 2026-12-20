@@ -1855,7 +1855,7 @@ renderHUD();
 </style>
 <style>.brand .ver{font:700 .7rem var(--f-pix);opacity:.6;margin-left:8px;align-self:flex-end;padding-bottom:4px;text-transform:none;letter-spacing:0;color:inherit;display:inline!important}</style>
 <script>
-document.querySelector('.brand h1').insertAdjacentHTML('afterend','<span class="ver" title="Versionsnummer">v358</span>');
+document.querySelector('.brand h1').insertAdjacentHTML('afterend','<span class="ver" title="Versionsnummer">v359</span>');
 document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="cUp"><rect x="-60" y="-100" width="140" height="46.3"/></clipPath><clipPath id="cLo"><rect x="-60" y="-54.3" width="140" height="62.3"/></clipPath></defs></svg>');
 </script>
 <style>
@@ -4683,7 +4683,7 @@ const BLEG='<p class="n" style="font-size:.78rem;margin:6px 0 0">Schaubild: dunk
 /* eine Bindung nach der anderen (Lena erklärt) */
 function bindStep(i,done){
  const x=BIND[i],last=i===BIND.length-1;
- show(`<div class="fzs"><div class="hd"><h2>${x[0]}</h2><small>Lena erklärt · ${i+1} von ${BIND.length}</small></div>
+ show(`<div class="fzs nomus"><div class="hd"><h2>${x[0]}</h2><small>Lena erklärt · ${i+1} von ${BIND.length}</small></div>
   <div class="sp"><div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:flex-start"><div style="flex:1 1 150px;max-width:190px">${schema(x[2])}</div><div style="flex:0 1 130px">${rapport(x[2])}</div></div>${BLEG}
   <p style="margin:10px 0 0;font-size:1rem">${x[1]}</p></div>
   <div class="row"><span>${i>0?'<button class="btn" id="bsBk" type="button">Zurück</button>':''}</span><button class="btn primary" id="bsNx" type="button">${last?'Fertig':'Weiter'}</button></div></div>`);
@@ -4691,7 +4691,7 @@ function bindStep(i,done){
  const b=$('#bsBk');if(b)b.onclick=()=>bindStep(i-1,done);
 }
 function bindSheet(back){
- show(`<div class="fzs"><div class="hd"><h2>Bindungsübersicht</h2><small>Von Lena aus dem Qualitätsmanagement</small></div>
+ show(`<div class="fzs nomus"><div class="hd"><h2>Bindungsübersicht</h2><small>Von Lena aus dem Qualitätsmanagement</small></div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">${BIND.map(x=>`<div class="sp"><div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap"><div style="flex:1 1 90px;max-width:120px">${schema(x[2])}</div><div style="flex:0 1 70px">${rapport(x[2])}</div></div><p style="margin:8px 0 0"><b>${x[0]}</b><br><span style="font-size:.86rem">${x[1]}</span></p></div>`).join('')}</div>${BLEG}
   <div class="row"><span></span><button class="btn primary" id="cl" type="button">Schließen</button></div></div>`);
  $('#cl').onclick=back||close;
@@ -8217,7 +8217,7 @@ const mb=$('#bMis');if(mb)mb.onclick=missionBook;
  const graph=()=>{if(ctx)return;try{ctx=new (window.AudioContext||window.webkitAudioContext)();const s=ctx.createMediaElementSource(A);g=ctx.createGain();g.gain.value=0;s.connect(g);g.connect(ctx.destination)}catch(e){ctx=null}};
  const ramp=(to,ms)=>{if(g&&ctx){const t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(to,t+ms/1000)}else A.volume=to};
  const GSEL='.dz,.ap,.mbf,.fzs,.org .cards,.bes,.stabbox,.pool,.opts .opt',GH2=/^(Organigramm von Lindenfeld Mode|Organisationsform beurteilen|Warenbeschau am Leuchttisch|Materialbedarfsrechnung)/;
- const inDz=()=>{const ov=document.getElementById('ov'),sh=document.getElementById('sheet');if(!(ov&&!ov.hidden&&sh))return false;
+ const inDz=()=>{const ov=document.getElementById('ov'),sh=document.getElementById('sheet');if(!(ov&&!ov.hidden&&sh))return false;if(sh.querySelector('.nomus'))return false;   /* Lenas Erklärungen ohne Musik */
   if(sh.querySelector(GSEL))return true;const h=sh.querySelector('h2');return !!(h&&GH2.test(h.textContent.trim()))};
  const muted=()=>typeof MUTE!=='undefined'&&MUTE;
  setInterval(()=>{const w=inDz()&&!muted()&&!document.hidden;
