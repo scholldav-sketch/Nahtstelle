@@ -1851,7 +1851,7 @@ renderHUD();
 </style>
 <style>.brand .ver{font:700 .7rem var(--f-pix);opacity:.6;margin-left:8px;align-self:flex-end;padding-bottom:4px;text-transform:none;letter-spacing:0;color:inherit;display:inline!important}</style>
 <script>
-document.querySelector('.brand h1').insertAdjacentHTML('afterend','<span class="ver" title="Versionsnummer">v365</span>');
+document.querySelector('.brand h1').insertAdjacentHTML('afterend','<span class="ver" title="Versionsnummer">v366</span>');
 document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="cUp"><rect x="-60" y="-100" width="140" height="46.3"/></clipPath><clipPath id="cLo"><rect x="-60" y="-54.3" width="140" height="62.3"/></clipPath></defs></svg>');
 </script>
 <style>
@@ -2188,16 +2188,6 @@ MV.last=performance.now();requestAnimationFrame(frame);
 })();
 </script>
 <style>
-.bes{display:grid;gap:10px}
-.bes svg{width:100%;height:auto;display:block;border:2px solid var(--line);border-radius:8px;background:#9fb6d8;touch-action:manipulation}
-.bes .lt{opacity:0;transition:opacity .35s}.bes .dl{opacity:.04;transition:opacity .45s}.bes.lit .dl{opacity:1}.bes .dv{opacity:.8;transition:opacity .45s}.bes.lit .dv{opacity:1}.bes.lit .lt{opacity:1}.bes svg image{pointer-events:none}.bes.lit .df{filter:brightness(1.18) contrast(1.08)}
-.bes .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.bes .bar .t{font:700 1.15rem var(--f-display,inherit);min-width:3.2em}
-.bes ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.bes li{border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;font-size:.9rem;min-height:2.6em}
-.bes li.f{border-color:var(--ok)} .bes li b{display:block}
-.bes .msg{min-height:1.4em;margin:0}
-.bes .def{cursor:crosshair}
 </style>
 <script>
 /* =====================================================================
@@ -2325,70 +2315,7 @@ function helpSheet(){
 }
 $('#bHelp').onclick=helpSheet;
 
-/* ---------- Mini-Spiel: Warenbeschau ---------- */
-const BD=[
- {n:'Webfehler (Fadenbruch)',d:'Ein Kettfaden fehlt über ein Stück der Länge. Es entsteht eine dünnere Stelle in Längsrichtung, die im Durchlicht als helle Linie auffällt.',dr:(x,y)=>`<path d="M${x-30} ${y}H${x+30}" stroke="#f1f5fb" stroke-width="2.6" opacity=".75"/><path d="M${x-30} ${y+2.6}H${x+30}" stroke="#6d7ea3" stroke-width=".8" stroke-dasharray="3 2" opacity=".6"/>`},
- {n:'Farbfleck',d:'Abweichende Färbung oder Fleck durch Farbe. Wird nach Größe und Lage im Prüfprotokoll erfasst.',dr:(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="24" ry="15" fill="#3a5898" opacity=".34"/>`},
- {n:'Ölfleck',d:'Dunkler Fleck durch Maschinenöl. Ölflecken lassen sich oft nicht mehr entfernen.',dr:(x,y)=>`<path d="M${x-12} ${y}Q${x-10} ${y-12} ${x+2} ${y-9}Q${x+14} ${y-8} ${x+11} ${y+3}Q${x+6} ${y+12} ${x-6} ${y+9}Q${x-14} ${y+7} ${x-12} ${y}Z" fill="#4a3a2a" opacity=".5"/>`},
- {n:'Noppe',d:'Eine kleine Verdickung im Garn, etwa durch ein Fasernest oder einen Knoten. Sie stört das Warenbild und kann sich beim Tragen lösen.',dr:(x,y)=>`<circle cx="${x}" cy="${y}" r="5.5" fill="#d6e2f4" stroke="#5f77a2" stroke-width="1"/><circle cx="${x-1.6}" cy="${y-1.8}" r="1.7" fill="#fff" opacity=".8"/>`},
- {n:'Loch',d:'Ein Loch macht die Stelle unbrauchbar. Die Ware muss ausgezeichnet oder aus dem Schnittbild genommen werden.',dr:(x,y)=>`<path d="M${x-6} ${y}L${x-2} ${y-5}L${x+4} ${y-4}L${x+7} ${y+1}L${x+2} ${y+6}L${x-4} ${y+5}Z" fill="#2a2f3a" stroke="#1a1a22" stroke-width="1.2" stroke-linejoin="round"/>`},
- {n:'Rietstreifen (Dichtestelle)',d:'Ein Streifen in Längsrichtung, in dem die Kettfäden enger oder weiter stehen, etwa durch ein beschädigtes Webblatt (Riet). Die Gewebedichte ist dort verändert. Im Durchlicht erscheint die Stelle deutlich heller oder dunkler.',dr:(x,y)=>`<rect x="${x-9}" y="${y-48}" width="18" height="96" fill="#2d4a7a" opacity=".17"/>`}];
-const DECOY=[{n:'Webkante',d:'Das ist die Webkante (Salband). Sie gehört zum Stoff und ist kein Fehler.',dr:(x,y)=>`<rect x="${x-4}" y="${y-24}" width="8" height="48" fill="#7f95bd"/><path d="M${x-4} ${y-24}V${y+24}" stroke="#4a6598" stroke-width="1"/>`,cx:0},
- {n:'Fadenrest',d:'Ein loser Fadenrest liegt nur auf dem Stoff. Er lässt sich abstreifen und ist kein Gewebefehler.',dr:(x,y)=>`<path d="M${x-14} ${y+3}Q${x-6} ${y-9} ${x+1} ${y+1}T${x+16} ${y-2}" stroke="#fff" stroke-width="1.4" fill="none" opacity=".85"/>`}];
-const IMGF=['fehler_fadenbruch','fehler_farbfleck','fehler_oelfleck','fehler_noppe','fehler_loch','fehler_streifen'],IMGD=['fehlalarm_webkante','fehlalarm_fadenrest'];
-const imgDr=f=>(x,y)=>`<image class="df" href="bg/${f}.webp" x="${x-50}" y="${y-50}" width="100" height="100"/>`;
-BD.forEach((d,i)=>d.dr=imgDr(IMGF[i]));
-/* Nur im Durchlicht deutlich: Fadenbruch, Noppe, Rietstreifen (veränderte Gewebedichte). Flecken und Loch sieht man auch im Auflicht. */
-[0,3,5].forEach(i=>BD[i].lt=1);DECOY.forEach((d,i)=>d.dr=imgDr(IMGD[i]));
-let BG=null;
-function clearBes(){if(BG&&BG.iv){clearInterval(BG.iv);BG.iv=null}}
-const _close=close;close=function(){clearBes();_close()};
-function startBes(withStoff){
- clearBes();const cells=[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]].sort(()=>Math.random()-.5),mix=BD.map((d,i)=>({...d,k:i}));
- const pos=cells.map(([cx,cy])=>[88+cx*172+(Math.random()*40-20),82+cy*116+(Math.random()*30-15)]);
- BG={d:mix.map((d,i)=>({...d,x:pos[i][0],y:pos[i][1],found:false})),fp:0,miss:0,t:60,noTimer:false,fin:false,iv:null,lit:false};
- const dx=[{...DECOY[0],x:44,y:150,decoy:1},{...DECOY[1],x:300+Math.random()*60,y:150+Math.random()*30,decoy:1}];BG.x=dx;
- let tw='';for(let i=0;i<150;i++){tw+=`M${(i%25)*23.5} ${Math.floor(i/25)*52+(i*7%13)}l9 5`}
- show(`<h2>Warenbeschau am Leuchttisch</h2>
- <p>${withStoff?'Ehe der Oberstoff in den Zuschnitt geht, schaut Lena ihn sich an. ':''}Finde die <b>6 Fehler</b> im Gewebe. Mit dem Leuchttisch wird das Licht von unten eingeschaltet. Bei diesem Stoff zeigen sich manche Fehler erst im Durchlicht deutlich. Nicht jede Auffälligkeit ist ein Fehler.</p>
- <div class="bes" id="bes"><div class="bar"><span class="t" id="bt">60 s</span><button class="btn" id="blit" aria-pressed="false">Leuchttisch an</button><button class="btn" id="bnt" aria-pressed="false">Ohne Zeitdruck</button></div>
- <svg viewBox="0 0 560 300" id="bsvg" role="group" aria-label="Stoffprobe"><defs><pattern id="twl" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 3H6" stroke="#7f98bf" stroke-width=".8" opacity=".55"/></pattern></defs>
- <image class="st" href="bg/stoff_normal.webp" width="560" height="300" preserveAspectRatio="none"/><image class="st lt" href="bg/stoff_leuchttisch.webp" width="560" height="300" preserveAspectRatio="none"/>
- ${BG.d.map((d,i)=>`<g class="${d.lt?'dl':'dv'}">${d.dr(d.x,d.y)}</g>`).join('')}${dx.map(d=>`<g>${d.dr(d.x,d.y)}</g>`).join('')}
- <g id="bmk"></g>${BG.d.map((d,i)=>`<circle class="def" data-i="${i}" cx="${d.x}" cy="${d.y}" r="26" fill="transparent"/>`).join('')}${dx.map((d,i)=>`<circle class="def" data-x="${i}" cx="${d.x}" cy="${d.y}" r="24" fill="transparent"/>`).join('')}</svg>
- <p class="msg" id="bmsg" role="status">Klicke auf eine Stelle, die dir nicht richtig vorkommt.</p>
- <ul id="blist">${BD.map(()=>'<li><small>noch nicht gefunden</small></li>').join('')}</ul>
- <div class="row"><span class="prog" id="bprog">0 von 6 gefunden</span><button class="btn" id="cl">Abbrechen</button></div></div>`);
- $('#cl').onclick=close;
- $('#blit').onclick=e=>{BG.lit=!BG.lit;$('#bes').classList.toggle('lit',BG.lit);e.currentTarget.setAttribute('aria-pressed',String(BG.lit));e.currentTarget.textContent=BG.lit?'Leuchttisch aus':'Leuchttisch an'};
- $('#bnt').onclick=e=>{BG.noTimer=!BG.noTimer;e.currentTarget.setAttribute('aria-pressed',String(BG.noTimer));$('#bt').textContent=BG.noTimer?'∞':BG.t+' s'};
- $('#bsvg').onclick=e=>{
-  if(BG.fin)return;const t=e.target.closest('.def');
-  if(t&&t.dataset.i!==undefined&&BG.d[+t.dataset.i].lt&&!BG.lit&&!BG.d[+t.dataset.i].found){$('#bmsg').textContent='Hier wirkt das Gewebe etwas ungleichmäßig. Mit Licht von unten wäre es deutlicher zu erkennen.';return}
-  if(t&&t.dataset.i!==undefined){const d=BG.d[+t.dataset.i];if(d.found)return;d.found=true;BG.fp++;snd('good');
-   $('#bmk').insertAdjacentHTML('beforeend',`<circle cx="${d.x}" cy="${d.y}" r="24" fill="none" stroke="#c93a28" stroke-width="2.4"/><text x="${d.x}" y="${d.y-28}" text-anchor="middle" font-size="12" font-weight="700" fill="#c93a28">${BG.fp}</text>`);
-   const li=$('#blist').children[BG.fp-1];li.className='f';li.innerHTML=`<b>${d.n}</b>${d.d}`;
-   $('#bmsg').textContent=`Gefunden: ${d.n}.`;$('#bprog').textContent=`${BG.fp} von 6 gefunden`;if(BG.fp===6)finBes()}
-  else{BG.miss++;snd('bad');const x=t&&t.dataset.x!==undefined?BG.x[+t.dataset.x]:null;$('#bmsg').textContent=x?x.d:'Hier ist das Gewebe in Ordnung.'}
- };
- BG.iv=setInterval(()=>{if(BG.noTimer||BG.fin)return;BG.t--;const b=$('#bt');if(b)b.textContent=BG.t+' s';if(BG.t<=0)finBes()},1000);
-}
-function finBes(){
- if(BG.fin)return;BG.fin=true;clearBes();
- const n=BG.fp,miss=BG.miss;
- BG.d.forEach((d,i)=>{if(!d.found){$('#bmk').insertAdjacentHTML('beforeend',`<circle cx="${d.x}" cy="${d.y}" r="24" fill="none" stroke="#e0b84a" stroke-width="2.4" stroke-dasharray="5 3"/>`)}});
- BD.forEach((d,i)=>{const li=$('#blist').children[i];if(li.className!=='f'){li.className='';li.innerHTML=`<b>${d.n} (übersehen)</b>${d.d}`}});
- let chips='';
- if(!S.beschau){S.beschau=n;const k=n>=5?{q:3,t:-1}:n>=3?{q:2,t:-1}:{q:1,t:-2};if(miss>3)k.q=Math.max(0,k.q-1);applyK(k,'Warenbeschau: '+n+' von 6 Fehlern gefunden'+(miss?', '+miss+' Fehlgriff'+(miss>1?'e':''):''),'beschau');
-  addDiary('Warenbeschau','Bei der Wareneingangsprüfung wird der Stoff am Leuchttisch im Prüflabor kontrolliert. Fehler werden nach Art und Lage im Prüfprotokoll erfasst: Webfehler, Farb- und Ölflecken, Noppen, Löcher und Dichtestellen wie Rietstreifen. Farbtonabweichungen werden dagegen im Auflicht unter festgelegten Lichtbedingungen beurteilt.')}
- $('#bmsg').textContent=n===6?`Alle 6 Fehler gefunden, ${miss} Fehlgriffe. Das Prüfprotokoll ist vollständig.`:`${n} von 6 Fehlern gefunden, ${miss} Fehlgriffe. Die gestrichelten Kreise zeigen, was fehlt.`;
- $('.bes .bar').remove();$('#bprog').textContent=`${n} von 6 gefunden`;
- $('#cl').outerHTML='<span><button class="btn" id="again">Noch einmal</button> <button class="btn primary" id="cl">Fertig</button></span>';
- $('#cl').onclick=close;$('#again').onclick=()=>startBes();
-}
-ACT.beschau=()=>{startBes();return true};
-USE['stoff@qs:Prüftisch']=()=>startBes(true);
-(()=>{const h=SCENES.qs.hs.find(x=>x.l==='Prüftisch');if(h){h.v='Prüfe';h.act='beschau'}})();
+/* v366: Mini-Spiel Warenbeschau entfernt, kommt in Kapitel 2 */
 renderHUD();
 </script>
 <style>
@@ -5350,7 +5277,6 @@ CHATX=function(id,r,asked){
 /* ---------- Reaktionen auf den Fortschritt (einmalig, beim nächsten Besuch) ---------- */
 const errSum=()=>Object.values(S.errs||{}).reduce((a,b)=>a+(+b||0),0);
 const REACT=[
- ['lenaB','qs',()=>S.beschau,'Der Stoff ist beschaut und das Prüfprotokoll liegt vor. Gut, dass wir das jetzt geklärt haben. Eine Sorge weniger.'],
  ['papeS','design',()=>S.gs&&S.gs.done,'Das ist der Stoff, den ich mir vorgestellt habe. Langsam wird aus der Zeichnung wirklich ein Kleidungsstück.'],
  ['brandtP','schnitt',()=>S.m.muster===2,'Siehst du? Vorhin hatten wir noch einzelne Stoffe, Schnitte und Unterlagen. Jetzt haben wir eine gemeinsame Grundlage, mit der die Kollegen im Partnerwerk arbeiten können.'],
  ['brandtE','schnitt',()=>mDone()>=2,()=>errSum()>0?'Du hast nicht aufgegeben, bis du verstanden hast, woran es lag. Genau das ist wichtig.':'Für deinen ersten Tag hast du ein erstaunlich gutes Gespür für die Zusammenhänge.'],
@@ -6257,30 +6183,6 @@ window.AV_DESK="data:image/webp;base64,UklGRm4hAABXRUJQVlA4WAoAAAAQAAAA2AEAdwAAQ
 window.AV_DESK_AR=3.9417;
 </script>
 <style>
-.mbf{font-family:var(--f-body)}
-.mbf .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:8px}
-.mbf .hd small{color:var(--muted)}
-.mbf .meta{font-size:.82rem;color:var(--muted);margin:0 0 8px}
-.mbf .cols{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
-.mbf .form{flex:1 1 320px;min-width:0}
-.mbf table{border-collapse:collapse;width:100%;font-size:.9rem}
-.mbf th{text-align:left;font-weight:500;padding:6px 6px 6px 0;border-top:1px solid var(--line);width:48%}
-.mbf td{padding:4px 0;border-top:1px solid var(--line);white-space:nowrap}
-.mbf td .u{display:inline-block;min-width:3.2em;color:var(--muted);font-size:.82rem;padding-left:4px}
-.mbf input{width:8.4em;max-width:100%;font:600 .95rem var(--f-mono);padding:5px 7px;border:1.5px solid var(--line);border-radius:5px;background:var(--panel);color:var(--ink);text-align:right}
-.mbf input.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel))}
-.mbf input.no{border-color:#b3402c}
-.mbf .fix{font:600 .95rem var(--f-mono);padding:5px 7px}
-.mbf .fb{margin:10px 0 4px;padding:8px 10px;border-left:4px solid var(--indigo);background:var(--panel);border-radius:0 6px 6px 0;font-size:.92rem;min-height:2.6em}
-.mbf .fb b{color:var(--indigo)}
-.mbf .calc{flex:0 0 190px;border:1.5px solid var(--line);border-radius:8px;padding:8px;background:var(--panel)}
-.mbf .calc .dsp{font:600 1.15rem var(--f-mono);text-align:right;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:6px 8px;min-height:2em;overflow:hidden;white-space:nowrap}
-.mbf .calc .ex{font:.72rem var(--f-mono);color:var(--muted);text-align:right;min-height:1.1em}
-.mbf .kg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px}
-.mbf .kg button{border:1px solid var(--line);background:var(--bg);border-radius:5px;padding:7px 0;font:600 .95rem var(--f-mono)}
-.mbf .kg button.op{background:color-mix(in srgb,var(--indigo) 18%,var(--bg))}
-.mbf .sol{margin-top:8px;font-size:.88rem;border:1.5px dashed var(--line);border-radius:6px;padding:8px 10px}
-.mbf .row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}
 .pzv{margin:14px 0;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
 .pzv h3{margin:0 0 4px}
 .pzv .sc{overflow-x:auto;margin-top:8px}
@@ -6298,199 +6200,9 @@ window.AV_DESK_AR=3.9417;
 .pzv .band{fill:color-mix(in srgb,var(--indigo) 12%,var(--bg));stroke:var(--indigo);stroke-width:1.2}
 </style>
 <script>
-/* v244: Materialbedarfsrechnung im Einkauf und Prozessübersicht im Abschlussbericht */
+/* v244: Prozessübersicht im Abschlussbericht (v366: Materialbedarf entfernt, kommt in Kapitel 2) */
 (()=>{
-const MBV={qty:12000,verb:1.8,breite:150,res:3,grund:21600,zus:648,ges:22248};
-const MB=()=>{const g=S.gs;if(!g.mb)g.mb={on:0,verb:0,res:0,hint:0,sol:0,done:0,k:0,f:{}};return g.mb};
-const fmt=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-function pn(s){
- s=String(s==null?'':s).trim().replace(/\s|m$|%$/g,'');if(!s)return NaN;
- if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
- else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
- return /^-?\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN;
-}
-window.mbParse=pn;
-const eq=(a,b)=>Math.abs(a-b)<1e-6;
-
-/* ---------- Gespräch mit Mara ---------- */
-function mbIntro(){
- const r=RROOM('einkauf'),m=MB();
- if(m.on||!S.gs.done)return;
- S.busy=true;S.talker=r;
- beats('einkauf',[
-  'Den richtigen Stoff haben wir. Jetzt fehlt mir noch die Menge. Zwölftausend Overshirts bestellt man schließlich nicht mit drei Rollen Stoff.',
-  [['Wie viel Stoff brauchen wir für ein Overshirt?','Das weiß die Schnittentwicklung am besten. Dort liegt die vorläufige Verbrauchsübersicht.'],
-   ['Steht der Verbrauch irgendwo in unseren Unterlagen?','In den Schnittunterlagen und in der Verbrauchsübersicht. Frau Brandt kann dir die Werte nennen.'],
-   ['Wir brauchen bestimmt auch etwas Reserve, oder?','Gut mitgedacht. Eine Reserve gehört in jede Beschaffungsplanung. Den Satz nenne ich dir gleich.']],
-  'Für die Beschaffungsplanung brauche ich den vorläufigen Materialbedarf. Die Verbrauchsdaten kommen aus der Schnittentwicklung. Die Auftragsmenge kennst du ja bereits.',
-  'Rechne es mit den Bestellunterlagen auf meinem Schreibtisch aus. Als Reserve plane ich intern mit drei Prozent zusätzlich. Und noch etwas: Das ist die Planung für die Serie. Fürs Erstmuster geht nur ein Stück Musterstoff ins Paket.'
- ],()=>{m.on=1;endTalk(()=>sayP('Neu im Auftragsbuch: Materialbedarf für die Serie. Die Verbrauchsdaten hat Frau Brandt, rechnest du mit den Bestellunterlagen auf Maras Schreibtisch.'))},{end:'Mache ich.'});
-}
-window.mbIntro=mbIntro;
-const _tk=taken;
-taken=function(k,msg){
- _tk.apply(this,arguments);
- if(k==='stoff'){const m=MB();if(!m.on)later(()=>{if(!S.busy&&S.scene==='einkauf'&&!MB().on)mbIntro()},3800)}
-};
-const _cx=CHATX;
-CHATX=function(id,r,asked){
- const o=_cx.apply(this,arguments)||[],m=MB();
- if(id==='einkauf'&&S.gs.done&&!m.done){
-  if(!m.on)o.push({t:'Wie viel Stoff brauchen wir für die ganze Serie?',f:()=>mbIntro()});
-  else o.push({t:'Mit wie viel Reserve rechnest du?',f:()=>{m.res=1;sub('Intern plane ich mit drei Prozent zusätzlich. Die Reserve bezieht sich auf den gesamten Grundbedarf.',NCOL.einkauf);choices([{t:'Verstanden.',f:()=>chatMenu('einkauf',r,asked)}])}});
- }
- if(id==='schnitt'&&m.on){
-  o.push({t:'Wie viel Oberstoff verbraucht ein Overshirt?',f:()=>{
-   m.verb=1;
-   sub('Laut vorläufiger Verbrauchsübersicht brauchen wir im Durchschnitt 1,80 Meter Oberstoff je Overshirt bei 150 Zentimeter Stoffbreite. Größenmix und alle drei Modelle sind schon eingerechnet, ebenso die üblichen Zuschnittverluste des vorläufigen Schnittbilds. Endgültig wird das erst mit den fertigen Schnitten.',NCOL.schnitt);
-   choices([{t:'Danke, das trage ich ins Auftragsbuch ein.',f:()=>chatMenu('schnitt',r,asked)}])}});
- }
- return o;
-};
-
-/* ---------- Hotspot auf Maras Schreibtisch ---------- */
-SCENES.einkauf.hs.unshift({v:'Betrachte',l:'Bestellunterlagen',x:258,y:163,w:56,h:26,sx:290,sy:290,act:'mbForm',say:'Maras Bestellunterlagen: Listen und Formulare für die Beschaffung.'});
-ACT.mbForm=()=>{
- const m=MB();
- if(!S.gs.done){sayP('Maras Bestellunterlagen. Zuerst brauchen wir den richtigen Oberstoff.');return true}
- if(!m.on){sayP('Bestellunterlagen. Mara hat noch nichts zur Menge gesagt. Sprich sie an.');return true}
- mbSheet();return true;
-};
-
-/* ---------- Formular mit Taschenrechner ---------- */
-const FIELDS=[['qty','Auftragsmenge','Stück'],['verb','Durchschnittlicher Verbrauch je Stück','m'],['breite','Stoffbreite','cm'],['grund','Grundbedarf','m'],['res','Materialreserve','%'],['zus','Zusätzlicher Materialbedarf','m'],['ges','Gesamtbedarf (Oberstoff)','m']];
-const HINTS=['Du brauchst die Auftragsmenge, den Verbrauch je Overshirt und die zusätzliche Materialreserve.','Multipliziere die Auftragsmenge mit dem durchschnittlichen Stoffverbrauch. Damit erhältst du den Grundbedarf.','Berechne drei Prozent des Grundbedarfs und addiere diese Menge zum Grundbedarf.'];
-function mbSheet(){
- const m=MB();
- const rows=FIELDS.map(([k,l,u])=>k==='breite'?`<tr><th>${l}</th><td><span class="fix">150</span><span class="u">${u}</span></td></tr>`
-  :`<tr><th>${l}</th><td><input id="mf_${k}" inputmode="decimal" autocomplete="off" value="${(m.f[k]||'').toString().replace(/"/g,'')}" ${m.done?'disabled':''}><span class="u">${u}</span></td></tr>`).join('');
- show(`<div class="mbf"><div class="hd"><h2>Materialbedarfsrechnung – Overshirt-Auftrag</h2><small>Lindenfeld Mode · Einkauf</small></div>
- <p class="meta">Material: Oberstoff Baumwollköper, Oliv, 250 g/m² · vorläufige Planung für die Serie · Bearbeiter: ${PN()||'Assistenz'}</p>
- <div class="cols"><div class="form"><table><tbody>${rows}</tbody></table>
- <div class="fb" id="mfb" aria-live="polite">${m.done?'<b>Mara:</b> Berechnung abgeschlossen. Das ist der vorläufige Bruttobedarf für die Serie, noch keine Bestellung.':'<b>Mara:</b> Trag die Werte aus Kundenauftrag und Verbrauchsübersicht ein und rechne den Rest aus. Die Daten stehen im Auftragsbuch.'}</div>
- <div id="msol"></div>
- <div class="row"><span>${m.done?'':'<button class="btn" id="mfChk" type="button">Prüfen</button> <button class="btn" id="mfHint" type="button">Hinweis</button>'}</span><button class="btn" id="cl" type="button">Schließen</button></div></div>
- <div class="calc" role="group" aria-label="Taschenrechner"><div class="ex" id="cex"></div><div class="dsp" id="cdsp">0</div><div class="kg" id="ckg"></div></div></div></div>`);
- $('#cl').onclick=close;
- calcInit();
- if(m.done){const b=$('#msol');b.innerHTML=`<div class="sol"><b>Rechenweg</b><br>12.000 Stück × 1,80 m = 21.600 m<br>21.600 m × 3 / 100 = 648 m<br>21.600 m + 648 m = <b>22.248 m</b></div>`;return}
- FIELDS.forEach(([k])=>{const e=$('#mf_'+k);if(e)e.oninput=()=>{m.f[k]=e.value;e.classList.remove('ok','no')}});
- $('#mfChk').onclick=mbCheck;
- $('#mfHint').onclick=mbHint;
- if(m.sol)showSol(false);
-}
-function say(t){$('#mfb').innerHTML='<b>Mara:</b> '+t}
-function mbHint(){
- const m=MB();
- if(m.hint<3){say(HINTS[m.hint]);m.hint++;if(m.hint>=3&&!$('#mfSol')){$('#mfHint').insertAdjacentHTML('afterend',' <button class="btn" id="mfSol" type="button">Lösung anzeigen</button>');$('#mfSol').onclick=()=>showSol(true)}}
- else say(HINTS[2]);
- if(m.hint>=3&&!$('#mfSol')){$('#mfHint').insertAdjacentHTML('afterend',' <button class="btn" id="mfSol" type="button">Lösung anzeigen</button>');$('#mfSol').onclick=()=>showSol(true)}
-}
-function showSol(fill){
- const m=MB();m.sol=1;
- $('#msol').innerHTML=`<div class="sol"><b>Rechenweg</b><br>Grundbedarf: 12.000 Stück × 1,80 m = 21.600 m<br>Reserve: 21.600 m × 3 / 100 = 648 m<br>Gesamtbedarf: 21.600 m + 648 m = 22.248 m<p style="margin:6px 0 0"><button class="btn" id="mfTake" type="button">Werte übernehmen und abschließen</button></p></div>`;
- $('#mfTake').onclick=()=>{
-  const v={qty:'12.000',verb:'1,80',grund:'21.600',res:'3',zus:'648',ges:'22.248'};
-  Object.assign(m.f,v);m.sol=2;mbFinish(false);
- };
-}
-function mbCheck(){
- const m=MB(),v={};let blank=0;
- FIELDS.forEach(([k])=>{if(k==='breite')return;const e=$('#mf_'+k);m.f[k]=e.value;v[k]=pn(e.value);e.classList.remove('ok','no');if(e.value.trim()==='')blank++});
- const mark=(k,ok)=>{const e=$('#mf_'+k);if(e)e.classList.add(ok?'ok':'no')};
- const bad=k=>{mark(k,false)};
- if(blank===6){say('Das Formular ist noch leer. Fang mit den Angaben aus dem Kundenauftrag an.');return}
- if(v.qty!==v.qty){bad('qty');say('Die Auftragsmenge fehlt noch. Schau in den Kundenauftrag.');return}
- if(!eq(v.qty,MBV.qty)){bad('qty');say('Schau noch einmal in den Kundenauftrag. Wie viele Overshirts sollen wir insgesamt fertigen?');return}
- mark('qty',1);
- if(v.verb!==v.verb){bad('verb');say('Der Verbrauch je Stück fehlt noch. Den kennt die Schnittentwicklung.');return}
- if(!eq(v.verb,MBV.verb)){bad('verb');say('Vergleiche deine Angabe noch einmal mit der Verbrauchsübersicht aus der Schnittentwicklung.');return}
- mark('verb',1);
- const big=x=>x>MBV.ges*5;
- if(v.grund!==v.grund&&v.ges!==v.ges&&v.zus!==v.zus&&v.res!==v.res){say('Gut, die Ausgangsdaten stimmen. Jetzt brauchst du zunächst die Stoffmenge für den gesamten Auftrag, noch ohne Reserve.');return}
- if(big(v.grund)||big(v.zus)||big(v.ges)){[big(v.grund)&&'grund',big(v.zus)&&'zus',big(v.ges)&&'ges'].filter(Boolean).forEach(bad);say('Bei der Menge könnte ich gleich noch eine zweite Kollektion bestellen. Prüf lieber noch einmal deine Rechnung.');return}
- if(v.grund!==v.grund||!eq(v.grund,MBV.grund)){bad('grund');say('Du brauchst zunächst die Stoffmenge für den gesamten Auftrag, noch ohne Reserve.');return}
- mark('grund',1);
- const noRes=(v.res!==v.res||v.res===0)&&(v.zus!==v.zus||v.zus===0);
- if(noRes&&(v.ges!==v.ges||eq(v.ges,MBV.grund))){bad('res');bad('zus');say(v.ges===v.ges?'Das wäre unser Grundbedarf. Die zusätzliche Reserve fehlt aber noch.':'Die Reserve fehlt noch. Ohne sie ist der Bedarf nicht vollständig.');return}
- if(v.res!==v.res||!eq(v.res,MBV.res)){bad('res');say(v.res===v.res?'Das passt nicht zu unserer Planung. Frag mich nach der Reserve, dann nenne ich dir den Satz.':'Welche Reserve planen wir zusätzlich ein? Frag mich ruhig noch einmal danach.');return}
- mark('res',1);
- if(v.zus!==v.zus||!eq(v.zus,MBV.zus)){bad('zus');say('Die drei Prozent beziehen sich auf den gesamten Grundbedarf.');return}
- mark('zus',1);
- if(v.ges!==v.ges){bad('ges');say('Fast geschafft. Jetzt noch Grundbedarf und Reserve zusammenzählen.');return}
- if(eq(v.ges,MBV.grund)){bad('ges');say('Das wäre unser Grundbedarf. Die zusätzliche Reserve fehlt aber noch.');return}
- if(!eq(v.ges,MBV.ges)){bad('ges');say('Gesamtbedarf ist Grundbedarf plus Reserve. Rechne die beiden Werte noch einmal zusammen.');return}
- mark('ges',1);
- mbFinish(true);
-}
-function mbFinish(self){
- const m=MB();m.done=1;
- FIELDS.forEach(([k])=>{const e=$('#mf_'+k);if(e)e.disabled=true});
- let chips='';
- if(!m.k){m.k=1;if(self&&!m.sol)chips=applyK({c:2,n:1},'Materialbedarf selbst berechnet: weniger Überschuss und Kosten','mbr')}
- addDiary('Materialbedarfsrechnung','Die Materialbedarfsrechnung dient dazu, die für einen Auftrag benötigte Materialmenge zu ermitteln. Grundbedarf = Auftragsmenge × Materialverbrauch je Stück. Materialreserve = Grundbedarf × Zuschlagssatz / 100. Gesamtbedarf = Grundbedarf + Materialreserve. Beispiel Overshirt-Auftrag: 12.000 Stück × 1,80 m = 21.600 m Grundbedarf, dazu 3 % Reserve (648 m), ergibt 22.248 m Oberstoff. Das ist ein vorläufiger Bruttobedarf. Lagerbestand, Lieferbedingungen und der endgültige Verbrauch können die tatsächliche Bestellmenge verändern.');
- snd('good');close();
- const r=RROOM('einkauf');S.busy=true;S.talker=r;
- beats('einkauf',[
-  '22.248 Meter. Damit können wir für die Serie erst einmal planen. Den endgültigen Verbrauch stimmen wir später mit der Schnittentwicklung ab.',
-  [['Das ist deutlich mehr Stoff, als ich gedacht hätte.','Zwölftausend Stück summieren sich. Deshalb rechnet man vorher, statt zu schätzen.'],
-   ['Gut, dass wir die Menge vorher berechnet haben.','Eben. Eine Rechnung vorher kostet Minuten, ein Fehler hinterher Wochen.'],
-   ['Was passiert eigentlich, wenn wir zu viel bestellen?','Dann binden wir unnötig Geld und haben am Ende womöglich Stoff im Lager, den wir nicht mehr brauchen.']]
- ],()=>{
-  sub('Bestellt ist damit noch nichts. Erst prüfe ich Lagerbestand und Lieferbedingungen. Ins Erstmuster-Paket kommt nur ein Stück Musterstoff.',NCOL.einkauf);
-  choices([{t:'Verstanden.',f:()=>endTalk()}],chips);
- },{end:'Weiter'});
-}
-
-/* ---------- Taschenrechner ---------- */
-function calcInit(){
- let cur='0',acc=null,op=null,fresh=true,ex='';
- const keys=['7','8','9','÷','4','5','6','×','1','2','3','−','0',',','=','+','C'];
- const kg=$('#ckg'),dsp=$('#cdsp'),exe=$('#cex');
- const num=s=>parseFloat(s.replace(',','.'));
- const show=()=>{dsp.textContent=cur.replace('.',',');exe.textContent=ex};
- const calc=(a,o,b)=>o==='+'?a+b:o==='−'?a-b:o==='×'?a*b:o==='÷'?(b===0?NaN:a/b):b;
- const out=n=>{if(!isFinite(n))return 'Fehler';let s=String(Math.round(n*1e6)/1e6);return s.replace('.',',')};
- keys.forEach(k=>{
-  const b=document.createElement('button');b.type='button';b.textContent=k;if('÷×−+='.includes(k))b.className='op';
-  if(k==='C')b.style.gridColumn='span 4';
-  b.onclick=()=>{
-   if(/\d/.test(k)){if(fresh||cur==='0'||cur==='Fehler'){cur=k;fresh=false}else if(cur.length<14)cur+=k}
-   else if(k===','){if(fresh||cur==='Fehler'){cur='0,';fresh=false}else if(!cur.includes(','))cur+=','}
-   else if(k==='C'){cur='0';acc=null;op=null;fresh=true;ex=''}
-   else if(k==='='){
-    if(op&&acc!==null){const x=num(cur),r=calc(acc,op,x);ex=`${out(acc)} ${op} ${out(x)} =`;cur=out(r);acc=null;op=null;fresh=true}
-   }else{
-    const x=num(cur);
-    if(op&&!fresh&&acc!==null){acc=calc(acc,op,x);cur=out(acc)}else acc=x;
-    op=k;ex=`${out(acc)} ${k}`;fresh=true;
-   }
-   show();
-  };
-  kg.appendChild(b);
- });
- show();
-}
-
-/* ---------- Auftragsbuch: Informationen zum Materialbedarf ---------- */
-const _mb=missionBook;
-missionBook=function(){
- _mb.apply(this,arguments);
- const m=MB();if(!m.on)return;
- const mis=document.querySelector('#sheet .mis');if(!mis)return;
- mis.insertAdjacentHTML('beforeend',`<div class="mi s${m.done?2:1}"><b>Materialbedarf Oberstoff (Serie)</b><small>Von: Mara Voss · <span class="chip ${m.done?'up':''}">${m.done?'erledigt':'offen'}</span></small>
-  <p>Kundenauftrag: 12.000 Overshirts in 3 Modellen.<br>Verbrauchsübersicht Schnittentwicklung: ${m.verb?'durchschnittlich 1,80 m je Stück bei 150 cm Stoffbreite (inkl. Größenmix und vorläufiger Zuschnittverluste).':'noch nicht eingeholt, frag Frau Brandt.'}<br>Interne Vorgabe Einkauf: ${m.res||m.done?'3 % zusätzliche Materialreserve auf den Grundbedarf.':'Reserve von Mara erfragen.'}${m.done?'<br><b>Ergebnis: 22.248 m Oberstoff, vorläufiger Bruttobedarf für die Serie. Der Rechenweg steht im Lerntagebuch.</b>':'<br>Rechnen mit den Bestellunterlagen auf Maras Schreibtisch.'}</p></div>`);
-};
 $('#bMis').onclick=missionBook;
-
-/* ---------- Hilfe: Hinweis in der Zielzeile ---------- */
-const _gl=goal;
-goal=function(){
- const m=S.gs&&S.gs.mb;
- if(m&&m.on&&!m.done)return['mb',[HINTS[0],'Die Verbrauchsdaten hat Frau Brandt im Schnittatelier. Gerechnet wird mit den Bestellunterlagen auf Maras Schreibtisch im Einkauf.',HINTS[1],HINTS[2]]];
- return _gl.apply(this,arguments);
-};
-
 /* ---------- Prozessübersicht im Abschlussbericht ---------- */
 const IMG=k=>{const t=(IC[k]||'').match(/src="([^"]+)"/);return t?t[1]:''};
 function node(x,y,w,h,t,s,fut){return `<g><rect class="${fut?'nf':'nd'}" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/><text class="tx" x="${x+w/2}" y="${y+(s?h/2-3:h/2+5)}" text-anchor="middle">${t}</text>${s?`<text class="ts" x="${x+w/2}" y="${y+h/2+14}" text-anchor="middle">${s}</text>`:''}</g>`}
@@ -6513,7 +6225,7 @@ function pzSvg(){
  s+=P('M350 96V120H105V158')+lab(228,114,'Materialspezifikation',132);
  s+=P('M390 96V158')+lab(390,134,'Zeichnungen',76);
  s+=P('M430 96V120H675V158')+lab(552,114,'Verarbeitungsvorgaben',138);
- s+=P('M305 172H192')+lab(248,166,'Verbrauchsdaten',104);
+ s+=`<path class="ad" d="M305 172H192" marker-end="url(#pzd)"/>`+lab(248,166,'Verbrauchsdaten',104);
  s+=P('M475 188H588')+lab(531,181,'Schnittunterlagen',106);
  s+=P('M105 216V352H408')+lab(172,346,'Oberstoff, Zutaten',112);
  s+=P('M390 216V262H470V298')+lab(430,256,'Schnittunterlagen',106);
@@ -7169,7 +6881,7 @@ body:not(.werkzeuge) #bAtm,body:not(.werkzeuge) #bWalk,body:not(.werkzeuge) #bWe
   mk('Betrachte','Probenregal',[346,78,96,52],395,272,'Rückstellmuster: Von jeder Lieferung bleibt eine Probe im Regal, damit man bei einer Reklamation vergleichen kann.'),
   mk('Betrachte','Waschmaschine und Trockner',[346,145,100,82],395,276,'Pflegeprüfung: Die Muster werden gewaschen und getrocknet. Danach misst man, ob sie eingelaufen sind und ob die Farbe hält.'),
   mk('Betrachte','Pflegesymbole',[444,61,106,40],495,272,'Die Symbole auf dem Pflegeetikett zeigen, wie ein Teil gewaschen, gebleicht, getrocknet, gebügelt und gereinigt werden darf.'),
-  {v:'Prüfe',l:'Leuchttisch',x:450,y:126,w:182,h:104,sx:540,sy:272,act:'beschau',say:'Der Leuchttisch: Von unten beleuchtet zeigt er Webfehler und Farbfehler im Stoff.'},
+  mk('Betrachte','Leuchttisch',[450,126,182,104],540,272,'Der Leuchttisch: Von unten beleuchtet zeigt er Webfehler und Farbfehler im Stoff.'),
   mk('Betrachte','Pinnwand',[561,57,75,67],590,272,'Prüfzettel und Auswertungen: Alle Ergebnisse werden festgehalten.'),
   {v:'Gehe zu',l:'Prüfplatz',x:4,y:44,w:76,h:196,sx:42,sy:272,act:'qsv_main'}
  ];
@@ -7181,8 +6893,7 @@ body:not(.werkzeuge) #bAtm,body:not(.werkzeuge) #bWalk,body:not(.werkzeuge) #bWe
  SCENES.vertrieb.hs.push({v:'Gehe zu',l:'Besprechungsraum',x:596,y:224,w:44,h:78,sx:616,sy:272,act:'vtb_side'});
  SCENES.qs.hs.push({v:'Gehe zu',l:'Prüflabor',x:558,y:38,w:82,h:200,sx:600,sy:272,act:'qsv_lab'});
  SCENES.qs.hs.push({v:'Gehe zu',l:'Besprechungsecke',x:0,y:222,w:44,h:80,sx:26,sy:272,act:'qsv_side'});
- (()=>{const h=SCENES.qs.hs.find(x=>x.l==='Prüftisch');if(h){h.v='Betrachte';delete h.act;h.say='Der Arbeitstisch des Qualitätsmanagements. Hier liegt Ware zum Prüfen bereit. Die Warenbeschau machst du im Prüflabor am Leuchttisch.'}})();
- try{USE['stoff@qs:Leuchttisch']=()=>startBes(true)}catch(e){}
+ (()=>{const h=SCENES.qs.hs.find(x=>x.l==='Prüftisch');if(h){h.v='Betrachte';delete h.act;h.say='Der Arbeitstisch des Qualitätsmanagements. Hier liegt Ware zum Prüfen bereit.'}})();
  function qsView(v,from){keep={v,from};enter('qs')}
  const rebuild=list=>{
   HS=list.map(h=>Object.assign({},h));
